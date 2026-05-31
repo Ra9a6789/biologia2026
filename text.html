@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz da Anáfase</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#4CAF50,#2196F3);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    margin:0;
+}
+
+.container{
+    background:white;
+    width:90%;
+    max-width:700px;
+    padding:25px;
+    border-radius:20px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.3);
+    text-align:center;
+}
+
+h1{
+    color:#2E7D32;
+}
+
+#pergunta{
+    font-size:22px;
+    margin:20px 0;
+}
+
+.btn{
+    display:block;
+    width:100%;
+    margin:10px 0;
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    background:#2196F3;
+    color:white;
+    font-size:17px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.btn:hover{
+    transform:scale(1.03);
+}
+
+.correta{
+    background:#4CAF50 !important;
+}
+
+.errada{
+    background:#F44336 !important;
+}
+
+#resultado{
+    font-size:22px;
+    font-weight:bold;
+}
+
+#placar{
+    margin-bottom:10px;
+    color:#555;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🧬 Desafio da Anáfase</h1>
+
+    <div id="placar">
+        Pontos: <span id="pontos">0</span>
+    </div>
+
+    <div id="quiz">
+        <div id="pergunta"></div>
+        <div id="respostas"></div>
+    </div>
+
+    <div id="resultado"></div>
+</div>
+
+<script>
+const perguntas = [
+{
+pergunta:"O que acontece durante a Anáfase?",
+opcoes:[
+"Os cromossomos se duplicam",
+"As cromátides-irmãs se separam",
+"O núcleo desaparece",
+"A célula se divide completamente"
+],
+correta:1
+},
+{
+pergunta:"Para onde as cromátides-irmãs migram?",
+opcoes:[
+"Para o centro da célula",
+"Para os lisossomos",
+"Para polos opostos da célula",
+"Para a membrana nuclear"
+],
+correta:2
+},
+{
+pergunta:"Qual estrutura puxa as cromátides na Anáfase?",
+opcoes:[
+"Ribossomos",
+"Fibras do fuso mitótico",
+"Mitocôndrias",
+"Vacúolos"
+],
+correta:1
+},
+{
+pergunta:"A Anáfase faz parte de qual processo?",
+opcoes:[
+"Fotossíntese",
+"Mitose",
+"Digestão celular",
+"Respiração celular"
+],
+correta:1
+},
+{
+pergunta:"Qual fase vem logo após a Anáfase?",
+opcoes:[
+"Prófase",
+"Metáfase",
+"Interfase",
+"Telófase"
+],
+correta:3
+},
+{
+pergunta:"Na Anáfase, cada cromátide passa a ser considerada:",
+opcoes:[
+"Um cromossomo independente",
+"Uma organela",
+"Um gene",
+"Um centríolo"
+],
+correta:0
+}
+];
+
+let pontos = 0;
+let indice = 0;
+
+embaralhar(perguntas);
+
+function embaralhar(array){
+for(let i=array.length-1;i>0;i--){
+const j=Math.floor(Math.random()*(i+1));
+[array[i],array[j]]=[array[j],array[i]];
+}
+}
+
+function mostrarPergunta(){
+const p = perguntas[indice];
+
+document.getElementById("pergunta").innerText =
+`${indice+1}/${perguntas.length} - ${p.pergunta}`;
+
+const respostas = document.getElementById("respostas");
+respostas.innerHTML="";
+
+p.opcoes.forEach((opcao,i)=>{
+const botao=document.createElement("button");
+botao.classList.add("btn");
+botao.innerText=opcao;
+
+botao.onclick=()=>{
+verificarResposta(i,botao);
+};
+
+respostas.appendChild(botao);
+});
+}
+
+function verificarResposta(escolhida, botao){
+const correta = perguntas[indice].correta;
+const botoes = document.querySelectorAll(".btn");
+
+botoes.forEach(btn=>btn.disabled=true);
+
+if(escolhida===correta){
+botao.classList.add("correta");
+pontos += 10;
+document.getElementById("pontos").innerText=pontos;
+}else{
+botao.classList.add("errada");
+botoes[correta].classList.add("correta");
+}
+
+setTimeout(()=>{
+indice++;
+
+if(indice<perguntas.length){
+mostrarPergunta();
+}else{
+finalizarJogo();
+}
+},1500);
+}
+
+function finalizarJogo(){
+let mensagem="";
+
+if(pontos>=50){
+mensagem="🏆 Excelente! Você domina a Anáfase!";
+}else if(pontos>=30){
+mensagem="👍 Muito bem! Você conhece bastante sobre a Anáfase.";
+}else{
+mensagem="📚 Continue estudando e tente novamente!";
+}
+
+document.getElementById("quiz").style.display="none";
+document.getElementById("resultado").innerHTML=
+`
+<h2>Fim do Jogo!</h2>
+<p>Sua pontuação: ${pontos}</p>
+<p>${mensagem}</p>
+<button class="btn" onclick="location.reload()">Jogar Novamente</button>
+`;
+}
+
+mostrarPergunta();
+</script>
+
+</body>
+</html>
